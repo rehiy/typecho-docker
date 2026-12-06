@@ -1,40 +1,41 @@
 #!/bin/sh
-#
+set -eu
 
 cd /tmp
 
 cp -a etc/* /etc/
 chmod a+x /etc/wkit.d/*
 
-rm -rf /var/www/default
+fetch_repo() {
+    repo=$1
+    ref=$2
+    dest=$3
+    case "$ref" in
+        *[!0-9a-f]*|'') echo "Expected a full commit SHA for $repo" >&2; exit 1 ;;
+    esac
+    [ "${#ref}" -eq 40 ] || { echo "Expected a full commit SHA for $repo" >&2; exit 1; }
+    # Fail on download errors before extracting; POSIX sh has no pipefail.
+    wget -O /tmp/source.tar.gz "https://codeload.github.com/$repo/tar.gz/$ref"
+    mkdir -p "$dest"
+    tar -xzf /tmp/source.tar.gz --strip-components=1 -C "$dest"
+    rm /tmp/source.tar.gz
+}
 
-# install and clean the typecho
-wget -O- https://github.com/typecho/typecho/archive/refs/heads/master.tar.gz | tar xzf -
-rm -rf typecho-master/.* typecho-master/*.md typecho-master/tools
-mv typecho-master /var/www/default
+site=/var/www/default
+rm -rf "$site"
+fetch_repo typecho/typecho "${TYPECHO_REF:?TYPECHO_REF is required}" "$site"
+rm -rf "$site"/.[!.]* "$site"/*.md "$site"/tools
 
-# install typecho-plugin-md
-wget -O- https://github.com/rehiy/typecho-plugin-md/archive/refs/heads/master.tar.gz | tar xzf -
-mv typecho-plugin-md-master /var/www/default/usr/plugins/Markdown
+fetch_repo rehiy/typecho-plugin-md 91d3f2a42747775c9d629ebe488db981cb7fbef5 "$site/usr/plugins/Markdown"
+fetch_repo rehiy/typecho-plugin-prism 83af359b532cc4df6c303c79a0613b40fe1f0212 "$site/usr/plugins/Prismjs"
+fetch_repo rehiy/typecho-plugin-sitemap e12ad659ca75ff00bc72f5f55de2a48639893186 "$site/usr/plugins/Sitemap"
+fetch_repo rehiy/typecho-theme-waxyz 437a5088a5092a52f5647187abb66a0010c74b5f "$site/usr/themes/waxyz"
 
-# install typecho-plugin-prism
-wget -O- https://github.com/rehiy/typecho-plugin-prism/archive/refs/heads/master.tar.gz | tar xzf -
-mv typecho-plugin-prism-master /var/www/default/usr/plugins/Prismjs
-
-# install typecho-plugin-sitemap
-wget -O- https://github.com/rehiy/typecho-plugin-sitemap/archive/refs/heads/master.tar.gz | tar xzf -
-mv typecho-plugin-sitemap-master /var/www/default/usr/plugins/Sitemap
-
-# install typecho-theme-waxyz
-wget -O- https://github.com/rehiy/typecho-theme-waxyz/archive/refs/heads/master.tar.gz | tar xzf -
-mv typecho-theme-waxyz-master /var/www/default/usr/themes/waxyz
-
-# change config.inc.php to usr/home/config.php
-mkdir -p /var/www/default/usr/home
-ln -sf ./home/backups /var/www/default/usr/backups
-ln -sf ./home/uploads /var/www/default/usr/uploads
-ln -sf ./usr/home/config.php /var/www/default/config.inc.php
-sed -i "s#config.inc.php#usr/home/config.php#" /var/www/default/install.php
-sed -i "s#dirname(__FILE__)#'/var/www/default'#g" /var/www/default/install.php
+mkdir -p "$site/usr/home"
+ln -sf ./home/backups "$site/usr/backups"
+ln -sf ./home/uploads "$site/usr/uploads"
+ln -sf ./usr/home/config.php "$site/config.inc.php"
+sed -i 's#config.inc.php#usr/home/config.php#g' "$site/install.php"
+sed -i "s#dirname(__FILE__)#'/var/www/default'#g" "$site/install.php"
 
 rm -rf /tmp/*

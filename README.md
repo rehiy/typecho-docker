@@ -1,6 +1,8 @@
 # Docker Image for Typecho
 
-基于 [`rehiy/webox:nginx-php8`](https://github.com/rehiy/webox-docker/tree/master/nginx-php8.3) 构建，支持 x86_64 和 arm64 构架；每周日拉取 [Typecho](https://github.com/typecho/typecho) 主分支代码更新镜像。
+基于 `rehiy/webox:nginx-php8.5`，构建支持 amd64、arm64 和 arm/v7。默认 Dockerfile 固定 Typecho v1.3.0 对应提交；内置插件及主题也固定到提交。
+
+「Typecho package test」先验证 amd64 上的全新安装和 SQLite 持久卷升级，再发布独立的 `test-*` 标签，不覆盖 `latest`。合入默认分支后可在 Actions 手动运行；测试标签不用于生产站点。
 
 - 为方便持久化，已修改配置文件 `config.inc.php` 为 `usr/home/config.php`
 - 时区默认使用**UTC**，如需更改时区，可在容器配置中添加环境变量 `TZ=Asia/Shanghai`
