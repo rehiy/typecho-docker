@@ -1,10 +1,10 @@
 # Docker Image for Typecho
 
-基于 [`rehiy/webox:nginx-php8`](https://github.com/rehiy/webox-docker/tree/master/nginx-php8.3) 构建，支持 x86_64 和 arm64 构架；每周日拉取 [Typecho](https://github.com/typecho/typecho) 主分支代码更新镜像。
+基于 `rehiy/webox:nginx-php8.5`，支持 amd64、arm64 和 arm/v7。每周日 00:00 UTC 从 [Typecho](https://github.com/typecho/typecho) 的 `master` 构建并发布 `rehiy/typecho:latest`。也可以在 GitHub Actions 手动运行 **Docker Image CI**。
 
 - 为方便持久化，已修改配置文件 `config.inc.php` 为 `usr/home/config.php`
 - 时区默认使用**UTC**，如需更改时区，可在容器配置中添加环境变量 `TZ=Asia/Shanghai`
-- 其他配置可参考 [rehiy/nginx-php8](https://github.com/rehiy/webox-docker/tree/master/nginx-php8.3) 文档，可实现自定义SSL配置、执行自定义脚本等个性化能力
+- 其他配置可参考 [webox-docker](https://github.com/rehiy/webox-docker) 文档，可实现自定义SSL配置、执行自定义脚本等个性化能力
 
 ## 预安装模块
 
